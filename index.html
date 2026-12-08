@@ -1,3 +1,213 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#477451"><link rel="manifest" href="manifest.json"><title>ROOT LOG</title><style> *{box-sizing:border-box}body{margin:0;background:#f5f7f0;color:#294333;font:16px -apple-system,BlinkMacSystemFont,sans-serif}main{max-width:650px;margin:auto;padding:22px}h1{letter-spacing:3px}small{color:#607565}article,form{background:white;border:1px solid #dce5d7;border-radius:18px;padding:16px;margin:12px 0}input,select,textarea,button{font:inherit;border:1px solid #cddbcc;border-radius:10px;padding:11px;max-width:100%}input,select,textarea{width:100%;margin:5px 0 12px}button{background:#477451;color:white;margin:4px;cursor:pointer}label{display:block}img{width:100%;max-height:220px;object-fit:contain;border-radius:12px}summary{cursor:pointer}pre{white-space:pre-wrap;font:inherit}.muted{background:white;color:#477451}</style><main><h1>ROOT LOG 🌿</h1><small>植物と暮らす、育てる、記録する。</small><p id="stats"></p><button id="add">＋ 植物を登録</button><section id="list"></section><form id="form" hidden><h2>植物情報</h2><label>植物名<input name="name" required></label><label>写真<input type="file" id="photo" accept="image/*"></label><label>管理モード<select name="mode"><option>通常育成</option><option>発根管理</option><option>実生管理</option><option>休眠管理</option></select></label><label>管理開始日<input type="date" name="start" required></label><label>購入価格（円）<input type="number" name="price" min="0"></label><label>水やり確認間隔（日）<input type="number" name="interval" min="1" value="7" required></label><label>温度（℃）<input type="number" step="0.1" name="temp"></label><label>湿度（%）<input type="number" min="0" max="100" name="humidity"></label><label>発根方法・薬剤<input name="method"></label><label>播種数<input type="number" name="sown" min="0"></label><label>発芽数<input type="number" name="sprouted" min="0"></label><label>メモ<textarea name="note"></textarea></label><button>保存</button><button type="button" class="muted" id="cancel">戻る</button></form><hr><button id="backup">バックアップ</button><label>バックアップから復元<input type="file" id="restore" accept=".json,application/json"></label><small>水やり日は目安です。土の乾きや休眠状態を確認してください。</small></main><script>
-const $=s=>document.querySelector(s),f=$('#form');let plants=[],edit=null;try{plants=JSON.parse(localStorage.getItem('rootlog-v1')||'[]')}catch(e){alert('保存データを読み込めませんでした')};const day=()=>new Date().toLocaleDateString('sv-SE'),diff=d=>Math.round((Date.parse(day())-Date.parse(d))/86400000),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));function save(next){try{localStorage.setItem('rootlog-v1',JSON.stringify(next));plants=next;render();return true}catch(e){alert('保存できません。容量やブラウザ設定を確認してください。');return false}}function render(){$('#stats').textContent=`管理中 ${plants.length} 株 ／ 発根管理 ${plants.filter(p=>p.mode==='発根管理').length} 株`;$('#list').innerHTML=plants.map((p,i)=>`<article><h2>${esc(p.name)}</h2>${p.photo?`<img src="${esc(p.photo)}">`:''}<small>${esc(p.mode)} ・ ${diff(p.start)}日目</small><p>水やり：${p.water?diff(p.water)+'日前':'未記録'} ${p.mode!=='休眠管理'&&(!p.water||diff(p.water)>=Number(p.interval))?'／ 要確認':''}</p>${p.mode==='実生管理'?`<p>発芽率：${p.sown?Math.round(p.sprouted/p.sown*100)+'%':'未設定'} (${esc(p.sprouted)}/${esc(p.sown)})</p>`:''}${p.mode==='発根管理'?`<p>${esc(p.temp)}℃ / ${esc(p.humidity)}% ${esc(p.method)}</p>`:''}<p>${esc(p.note)}</p><button data-i="${i}" data-a="water">水やり記録</button><button data-i="${i}" data-a="log">日誌追加</button><button class="muted" data-i="${i}" data-a="edit">編集</button><details><summary>履歴・詳細</summary><p>購入価格 ¥${Number(p.price||0).toLocaleString()}</p>${(p.logs||[]).slice().reverse().map(l=>`<pre>${esc(l.date)} ${esc(l.text)}</pre>`).join('')}<button class="muted" data-i="${i}" data-a="delete">削除</button></details></article>`).join('')||'<p>まだ植物がありません。</p>'}function openForm(i){edit=i;f.reset();let p=plants[i]||{start:day(),interval:7};for(let el of f.elements)if(el.name&&p[el.name]!=null)el.value=p[el.name];f.hidden=false;f.scrollIntoView()}$('#add').onclick=()=>openForm(null);$('#cancel').onclick=()=>f.hidden=true;f.onsubmit=async e=>{e.preventDefault();let p={...(plants[edit]||{logs:[]}),...Object.fromEntries(new FormData(f))};if(p.start>day()||Number(p.sprouted)>Number(p.sown)){alert('開始日または発芽数を確認してください');return}let file=$('#photo').files[0];if(file){try{let b=await createImageBitmap(file),c=document.createElement('canvas'),r=Math.min(1,800/Math.max(b.width,b.height));c.width=Math.round(b.width*r);c.height=Math.round(b.height*r);c.getContext('2d').drawImage(b,0,0,c.width,c.height);p.photo=c.toDataURL('image/jpeg',.75);b.close()}catch(e){alert('写真を読み込めません');return}}let n=plants.slice();if(edit===null)n.push(p);else n[edit]=p;if(save(n))f.hidden=true};$('#list').onclick=e=>{let b=e.target.closest('button');if(!b)return;let i=Number(b.dataset.i),a=b.dataset.a,p=plants[i];if(a==='edit')return openForm(i);let n=JSON.parse(JSON.stringify(plants));if(a==='delete'){if(!confirm('削除しますか？'))return;n.splice(i,1)}else if(a==='water'){n[i].water=day();n[i].logs.push({date:day(),text:'水やり'})}else if(a==='log'){let t=prompt('育成日誌（発根確認・施肥・植え替えなど）');if(!t?.trim())return;n[i].logs.push({date:day(),text:t})}save(n)};$('#backup').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,plants})],{type:'application/json'}));a.download='rootlog-'+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};$('#restore').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(d.version!==1||!Array.isArray(d.plants)||!d.plants.every(p=>typeof p.name==='string'&&typeof p.start==='string'&&Array.isArray(p.logs)&&(!p.photo||/^data:image\/jpeg;base64,/.test(p.photo))))throw Error();if(confirm('現在の記録をバックアップの内容で置き換えますか？'))save(d.plants)}catch(e){alert('対応するバックアップではありません')}e.target.value=''};render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
-</script></html>
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#477451"><link rel="manifest" href="manifest.json"><title>ROOT LOG</title><style> *{box-sizing:border-box}body{margin:0;background:#f5f7f0;color:#294333;font:16px -apple-system,BlinkMacSystemFont,sans-serif}main{max-width:650px;margin:auto;padding:22px}h1{letter-spacing:3px}.version{letter-spacing:normal;font-size:.8rem}.restore-card{background:white;border:1px solid #dce5d7;border-radius:18px;padding:16px;margin:12px 0}.restore-card input[type=checkbox]{width:auto;margin-right:6px}button:disabled{opacity:.55;cursor:default}#save-status:not(:empty){position:sticky;top:8px;z-index:1;background:#f5f7f0;border-left:3px solid #477451;padding:8px 12px}small{color:#607565}article,form{background:white;border:1px solid #dce5d7;border-radius:18px;padding:16px;margin:12px 0}input,select,textarea,button{font:inherit;border:1px solid #cddbcc;border-radius:10px;padding:11px;max-width:100%}input,select,textarea{width:100%;margin:5px 0 12px}button{background:#477451;color:white;margin:4px;cursor:pointer}label{display:block}img{width:100%;max-height:220px;object-fit:contain;border-radius:12px}summary{cursor:pointer}pre{white-space:pre-wrap;font:inherit}.muted{background:white;color:#477451}</style><main><h1>ROOT LOG 🌿 <small class="version">v0.3</small></h1><small>植物と暮らす、育てる、記録する。</small><p id="stats"></p><p id="save-status" role="status"></p><button id="add">＋ 植物を登録</button><section id="list"></section><form id="form" hidden><h2>植物情報</h2><label>植物名<input name="name" required></label><label>写真<input type="file" id="photo" accept="image/*"></label><label>管理モード<select name="mode"><option>通常育成</option><option>発根管理</option><option>実生管理</option><option>休眠管理</option></select></label><label>管理開始日<input type="date" name="start" required></label><label>購入価格（円）<input type="number" name="price" min="0"></label><label>水やり確認間隔（日）<input type="number" name="interval" min="1" value="7" required></label><label>温度（℃）<input type="number" step="0.1" name="temp"></label><label>湿度（%）<input type="number" min="0" max="100" name="humidity"></label><label>発根方法・薬剤<input name="method"></label><label>播種数<input type="number" name="sown" min="0"></label><label>発芽数<input type="number" name="sprouted" min="0"></label><label>メモ<textarea name="note"></textarea></label><button type="submit">保存</button><button type="button" class="muted" id="cancel">戻る</button></form><hr><button id="backup">バックアップ</button><label>バックアップから復元<input type="file" id="restore" accept=".json,application/json"></label><section id="restore-review" class="restore-card" hidden aria-labelledby="restore-title"><h2 id="restore-title">復元の確認</h2><p id="restore-counts"></p><p>復元すると、今ある植物・写真・日誌はバックアップの内容に置き換わります。追記はしません。</p><div id="restore-backup-step"><button id="restore-backup-now" type="button">現在の記録をバックアップ</button><label><input id="restore-verified" type="checkbox" disabled>復元前バックアップを「ファイル」に保存できた</label></div><button id="restore-apply" type="button" disabled>置き換えて復元</button><button id="restore-cancel" class="muted" type="button">キャンセル</button></section><small>水やり日は目安です。土の乾きや休眠状態を確認してください。</small></main><script>
+const $ = s => document.querySelector(s);
+const f = $('#form');
+const key = 'rootlog-v1';
+const lockName = 'ROOT LOG: rootlog-v1 write';
+let plants = [], loadedRaw = null, canRead = false, edit = null, formRun = 0;
+let savingForm = false, backupRun = 0, restoreDraft = null;
+const day = () => new Date().toLocaleDateString('sv-SE');
+const diff = d => Math.round((Date.parse(day()) - Date.parse(d)) / 86400000);
+const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const notice = message => { $('#save-status').textContent = message; };
+const collision = () => notice('別の画面で記録が変わったため、上書きしませんでした。入力中の内容を控えてから、この画面を開き直してください。');
+
+function readPlants(raw) {
+  const result = raw === null ? [] : JSON.parse(raw);
+  if (!Array.isArray(result) || !result.every(p => p && typeof p.name === 'string' &&
+    typeof p.start === 'string' && Array.isArray(p.logs) &&
+    p.logs.every(l => l && typeof l.date === 'string' && typeof l.text === 'string') &&
+    (!p.photo || (typeof p.photo === 'string' && /^data:image\/jpeg;base64,/.test(p.photo))))) {
+    throw new Error('Invalid plant data');
+  }
+  return result;
+}
+
+try {
+  loadedRaw = localStorage.getItem(key);
+  plants = readPlants(loadedRaw);
+  canRead = true;
+} catch {
+  notice('保存済みの記録を読み込めません。上書き防止のため、保存と復元を停止しています。');
+}
+
+window.addEventListener('storage', event => {
+  if ((event.key === key || event.key === null) && canRead && localStorage.getItem(key) !== loadedRaw) {
+    notice('別の画面で記録が変わりました。入力中の内容を控えてから、この画面を開き直してください。');
+  }
+});
+
+async function save(next, expectedRaw, stillCurrent = () => true) {
+  if (!canRead) {
+    notice('保存済みの記録を読み込めないため、上書きしませんでした。');
+    return false;
+  }
+  function commit() {
+    if (!stillCurrent()) return false;
+    if (localStorage.getItem(key) !== expectedRaw) { collision(); return false; }
+    const raw = JSON.stringify(next);
+    localStorage.setItem(key, raw);
+    loadedRaw = raw;
+    plants = next;
+    return true;
+  }
+  let saved;
+  try {
+    // Serialize v0.3 writes across tabs; older browsers still check their snapshot.
+    saved = navigator.locks ? await navigator.locks.request(lockName, commit) : commit();
+  } catch {
+    notice('記録を保存できませんでした。空き容量やブラウザの設定を確認してください。');
+    return false;
+  }
+  if (saved) {
+    render();
+    notice('記録を保存しました。');
+  }
+  return saved;
+}
+
+function render(){$('#stats').textContent=`管理中 ${plants.length} 株 ／ 発根管理 ${plants.filter(p=>p.mode==='発根管理').length} 株`;$('#list').innerHTML=plants.map((p,i)=>`<article><h2>${esc(p.name)}</h2>${p.photo?`<img src="${esc(p.photo)}">`:''}<small>${esc(p.mode)} ・ ${diff(p.start)}日目</small><p>水やり：${p.water?diff(p.water)+'日前':'未記録'} ${p.mode!=='休眠管理'&&(!p.water||diff(p.water)>=Number(p.interval))?'／ 要確認':''}</p>${p.mode==='実生管理'?`<p>発芽率：${p.sown?Math.round(p.sprouted/p.sown*100)+'%':'未設定'} (${esc(p.sprouted)}/${esc(p.sown)})</p>`:''}${p.mode==='発根管理'?`<p>${esc(p.temp)}℃ / ${esc(p.humidity)}% ${esc(p.method)}</p>`:''}<p>${esc(p.note)}</p><button data-i="${i}" data-a="water">水やり記録</button><button data-i="${i}" data-a="log">日誌追加</button><button class="muted" data-i="${i}" data-a="edit">編集</button><details><summary>履歴・詳細</summary><p>購入価格 ¥${Number(p.price||0).toLocaleString()}</p>${(p.logs||[]).slice().reverse().map(l=>`<pre>${esc(l.date)} ${esc(l.text)}</pre>`).join('')}<button class="muted" data-i="${i}" data-a="delete">削除</button></details></article>`).join('')||'<p>まだ植物がありません。</p>'}
+
+function openForm(i) {
+  if (!canRead || savingForm) return;
+  formRun++;
+  edit = i;
+  f.reset();
+  const plant = plants[i] || {start:day(),interval:7};
+  for (const el of f.elements) if (el.name && plant[el.name] != null) el.value = plant[el.name];
+  f.hidden = false;
+  f.scrollIntoView();
+}
+$('#add').onclick = () => openForm(null);
+$('#cancel').onclick = () => { formRun++; f.hidden = true; };
+f.onsubmit = async event => {
+  event.preventDefault();
+  if (savingForm || !canRead) return;
+  const run = formRun, position = edit, expected = loadedRaw, next = plants.slice();
+  const plant = {...(next[position] || {logs:[]}),...Object.fromEntries(new FormData(f))};
+  if (plant.start > day() || Number(plant.sprouted) > Number(plant.sown)) {
+    alert('開始日または発芽数を確認してください');
+    return;
+  }
+  savingForm = true;
+  f.querySelector('button[type="submit"]').disabled = true;
+  try {
+    const file = $('#photo').files[0];
+    if (file) {
+      try {
+        const bitmap = await createImageBitmap(file), canvas = document.createElement('canvas');
+        try {
+          const ratio = Math.min(1, 800 / Math.max(bitmap.width, bitmap.height));
+          canvas.width = Math.max(1, Math.round(bitmap.width * ratio));
+          canvas.height = Math.max(1, Math.round(bitmap.height * ratio));
+          canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
+          plant.photo = canvas.toDataURL('image/jpeg',.75);
+        } finally { bitmap.close(); }
+      } catch {
+        if (formRun === run) notice('写真を読み込めなかったため、記録は変更していません。');
+        return;
+      }
+    }
+    if (position === null) next.push(plant);
+    else next[position] = plant;
+    if (await save(next, expected, () => formRun === run)) f.hidden = true;
+  } finally {
+    savingForm = false;
+    f.querySelector('button[type="submit"]').disabled = false;
+  }
+};
+$('#list').onclick = async event => {
+  const button = event.target.closest('button');
+  if (!button || !canRead) return;
+  const index = Number(button.dataset.i), action = button.dataset.a, expected = loadedRaw;
+  if (!plants[index]) return;
+  if (action === 'edit') return openForm(index);
+  const next = JSON.parse(JSON.stringify(plants));
+  if (action === 'delete') {
+    if (!confirm('この植物と日誌を削除しますか？')) return;
+    next.splice(index,1);
+  } else if (action === 'water') {
+    next[index].water = day();
+    next[index].logs.push({date:day(),text:'水やり'});
+  } else if (action === 'log') {
+    const log = prompt('育成日誌（発根確認・施肥・植え替えなど）');
+    if (!log?.trim()) return;
+    next[index].logs.push({date:day(),text:log});
+  } else return;
+  await save(next, expected);
+};
+
+function downloadBackup(backupPlants, suffix = '') {
+  const link = document.createElement('a');
+  const url = URL.createObjectURL(new Blob([JSON.stringify({version:1,plants:backupPlants})],{type:'application/json'}));
+  link.href = url;
+  link.download = 'rootlog-' + day() + suffix + '.json';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url),60000);
+}
+$('#backup').onclick = () => {
+  try {
+    downloadBackup(readPlants(localStorage.getItem(key)));
+    notice('保存したバックアップは「ファイル」アプリで確認できます。');
+  } catch { notice('バックアップを作れませんでした。保存済みの記録は変更していません。'); }
+};
+function clearRestore() {
+  backupRun++;
+  restoreDraft = null;
+  $('#restore').value = '';
+  $('#restore-review').hidden = true;
+  $('#restore-verified').checked = false;
+  $('#restore-verified').disabled = true;
+  $('#restore-apply').disabled = true;
+}
+$('#restore-cancel').onclick = clearRestore;
+$('#restore').onchange = async event => {
+  const file = event.target.files[0];
+  clearRestore();
+  if (!file || !canRead) return;
+  const run = backupRun;
+  try {
+    const data = JSON.parse(await file.text());
+    if (run !== backupRun) return;
+    if (!data || data.version !== 1 || !Array.isArray(data.plants)) throw new Error('Invalid backup');
+    const incoming = readPlants(JSON.stringify(data.plants));
+    const currentRaw = localStorage.getItem(key), current = readPlants(currentRaw);
+    if (currentRaw !== loadedRaw) { collision(); return; }
+    restoreDraft = {incoming,current,currentRaw};
+    $('#restore-counts').textContent = '現在 ' + current.length + ' 株 → 復元後 ' + incoming.length + ' 株';
+    $('#restore-backup-step').hidden = current.length === 0;
+    $('#restore-review').hidden = false;
+    $('#restore-apply').disabled = current.length > 0;
+    $('#restore-review').scrollIntoView({block:'nearest'});
+  } catch {
+    if (run === backupRun) notice('対応するバックアップではありません。現在の記録は変更していません。');
+  }
+};
+$('#restore-backup-now').onclick = () => {
+  if (!restoreDraft) return;
+  try {
+    if (localStorage.getItem(key) !== restoreDraft.currentRaw) { clearRestore(); collision(); return; }
+    downloadBackup(restoreDraft.current,'-before-restore');
+    $('#restore-verified').disabled = false;
+    notice('「ファイル」アプリで、復元前バックアップが保存できたことを確認してください。');
+  } catch { notice('復元前バックアップを作れませんでした。'); }
+};
+$('#restore-verified').onchange = event => { $('#restore-apply').disabled = !event.target.checked; };
+$('#restore-apply').onclick = async () => {
+  const draft = restoreDraft;
+  if (!draft || (draft.current.length && !$('#restore-verified').checked)) return;
+  if (!confirm('現在の記録をバックアップの内容で置き換えますか？')) return;
+  $('#restore-apply').disabled = true;
+  if (await save(draft.incoming, draft.currentRaw, () => restoreDraft === draft)) {
+    clearRestore();
+    formRun++;
+    f.hidden = true;
+    notice('バックアップから ' + plants.length + ' 株を復元しました。');
+  } else if (restoreDraft === draft) {
+    clearRestore();
+  }
+};
+render();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
+</script></body></html>
