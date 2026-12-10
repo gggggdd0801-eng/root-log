@@ -11,7 +11,13 @@
 .wx-days time{font-weight:650;margin-right:7px}.wx-days span{display:block;font-size:.88rem}
 #wx-settings>summary{padding:10px 0;font-weight:600}.wx-input{margin-bottom:4px}.wx-choices{list-style:none;padding:0;margin:8px 0}.wx-choices button{margin:4px 0;text-align:left;width:100%}
 #wx-location-status:not(:empty),#wx-status:not(:empty){margin:8px 0}
-</style><main><h1>ROOT LOG 🌿 <small class="version">v0.5</small></h1><small>植物と暮らす、育てる、記録する。</small><p id="stats"></p><p id="save-status" role="status"></p><button id="add">＋ 植物を登録</button><div id="sort-controls" class="sort-controls" hidden><label for="plant-sort">並び順</label><select id="plant-sort"><option value="registered">登録順</option><option value="name">五十音順</option><option value="species">種類別</option></select></div><section id="list"></section><form id="form" hidden><h2>植物情報</h2><label>植物名<input name="name" required></label><label>よみがな（任意）<input name="reading" placeholder="例：きっこうりゅう" aria-describedby="reading-help"></label><small class="field-help" id="reading-help">漢字の名前を五十音順に並べたいときに入力します。</small><label>種類（任意）<input name="species" placeholder="例：パキプス" list="species-options" aria-describedby="species-help"></label><datalist id="species-options"></datalist><small class="field-help" id="species-help">同じ種類の株を、名前が違ってもまとめて表示できます。</small><label>写真<input type="file" id="photo" accept="image/*"></label><label>管理モード<select name="mode"><option>通常育成</option><option>発根管理</option><option>実生管理</option><option>休眠管理</option></select></label><label>管理開始日<input type="date" name="start" required></label><label>購入価格（円）<input type="number" name="price" min="0"></label><label>水やり確認間隔（日）<input type="number" name="interval" min="1" value="7" required></label><label>温度（℃）<input type="number" step="0.1" name="temp"></label><label>湿度（%）<input type="number" min="0" max="100" name="humidity"></label><label>発根方法・薬剤<input name="method"></label><label>播種数<input type="number" name="sown" min="0"></label><label>発芽数<input type="number" name="sprouted" min="0"></label><label>メモ<textarea name="note"></textarea></label><button type="submit">保存</button><button type="button" class="muted" id="cancel">戻る</button></form><hr><button id="backup">バックアップ</button><label>バックアップから復元<input type="file" id="restore" accept=".json,application/json"></label><section id="restore-review" class="restore-card" hidden aria-labelledby="restore-title"><h2 id="restore-title">復元の確認</h2><p id="restore-counts"></p><p>復元すると、今ある植物・写真・日誌はバックアップの内容に置き換わります。追記はしません。</p><div id="restore-backup-step"><button id="restore-backup-now" type="button">現在の記録をバックアップ</button><label><input id="restore-verified" type="checkbox" disabled>復元前バックアップを「ファイル」に保存できた</label></div><button id="restore-apply" type="button" disabled>置き換えて復元</button><button id="restore-cancel" class="muted" type="button">キャンセル</button></section><small>水やり日は目安です。土の乾きや休眠状態を確認してください。</small><dialog id="wx-dialog" aria-labelledby="wx-title">
+#auto-weather-settings{margin:10px 0 12px;padding:10px 12px;background:#f4f7f0;border-radius:10px}
+#auto-weather{width:auto;margin:0 7px 0 0}#auto-weather-settings small{display:block;margin-top:6px;line-height:1.5}
+.wx-preset{padding:7px 0;border-top:1px solid #dce5d7}.wx-preset .wx-info{margin:4px 0 6px}
+</style><main><h1>ROOT LOG 🌿 <small class="version">v0.6</small></h1><small>植物と暮らす、育てる、記録する。</small><p id="stats"></p><p id="save-status" role="status"></p><button id="add">＋ 植物を登録</button><div id="sort-controls" class="sort-controls" hidden><label for="plant-sort">並び順</label><select id="plant-sort"><option value="registered">登録順</option><option value="name">五十音順</option><option value="species">種類別</option></select></div><section id="list"></section><form id="form" hidden><h2>植物情報</h2><label>植物名<input name="name" required></label><label>よみがな（任意）<input name="reading" placeholder="例：きっこうりゅう" aria-describedby="reading-help"></label><small class="field-help" id="reading-help">漢字の名前を五十音順に並べたいときに入力します。</small><label>種類（任意）<input name="species" placeholder="例：パキプス" list="species-options" aria-describedby="species-help"></label><datalist id="species-options"></datalist><small class="field-help" id="species-help">同じ種類の株を、名前が違ってもまとめて表示できます。</small><label>写真<input type="file" id="photo" accept="image/*"></label><label>管理モード<select name="mode"><option>通常育成</option><option>発根管理</option><option>実生管理</option><option>休眠管理</option></select></label><label>管理開始日<input type="date" name="start" required></label><label>購入価格（円）<input type="number" name="price" min="0"></label><label>水やり確認間隔（日）<input type="number" name="interval" min="1" value="7" required></label><label>温度（℃）<input type="number" step="0.1" name="temp"></label><label>湿度（%）<input type="number" min="0" max="100" name="humidity"></label><label>発根方法・薬剤<input name="method"></label><label>播種数<input type="number" name="sown" min="0"></label><label>発芽数<input type="number" name="sprouted" min="0"></label><label>メモ<textarea name="note"></textarea></label><div id="auto-weather-settings" hidden>
+<label><input id="auto-weather" type="checkbox" checked aria-describedby="auto-weather-help">原生地の天気を自動表示</label>
+<small id="auto-weather-help">名前と参考地点が一致する株は、登録後すぐに天気を表示します。Open-Meteoに送るのは参考地点の座標で、植物名や育成記録は送りません。</small>
+</div><button type="submit">保存</button><button type="button" class="muted" id="cancel">戻る</button></form><hr><button id="backup">バックアップ</button><label>バックアップから復元<input type="file" id="restore" accept=".json,application/json"></label><section id="restore-review" class="restore-card" hidden aria-labelledby="restore-title"><h2 id="restore-title">復元の確認</h2><p id="restore-counts"></p><p>復元すると、今ある植物・写真・日誌はバックアップの内容に置き換わります。追記はしません。</p><div id="restore-backup-step"><button id="restore-backup-now" type="button">現在の記録をバックアップ</button><label><input id="restore-verified" type="checkbox" disabled>復元前バックアップを「ファイル」に保存できた</label></div><button id="restore-apply" type="button" disabled>置き換えて復元</button><button id="restore-cancel" class="muted" type="button">キャンセル</button></section><small>水やり日は目安です。土の乾きや休眠状態を確認してください。</small><dialog id="wx-dialog" aria-labelledby="wx-title">
   <div class="wx-head"><div><h2 id="wx-title">原生地の天気</h2><p id="wx-plant"></p></div><button type="button" class="muted" id="wx-close" autofocus>閉じる</button></div>
   <div id="wx-site-view" class="wx-box" hidden><strong id="wx-site"></strong><small class="wx-info">原生地を代表する参考地点です。自生場所の微気候とは異なります。</small><button type="button" id="wx-load">天気を取得</button></div>
   <p id="wx-status" role="status"></p>
@@ -24,9 +30,9 @@
   <details id="wx-settings">
     <summary>参考地点を設定・変更</summary>
     <div id="wx-suggestion" class="wx-box" hidden>
-      <strong id="wx-suggestion-title"></strong><small id="wx-suggestion-info" class="wx-info"></small>
-      <a id="wx-origin-source" target="_blank" rel="noopener noreferrer">原生域の出典（Kew）</a><br>
-      <button type="button" id="wx-use-suggestion">この候補を設定</button>
+      <strong id="wx-suggestion-title">原生地の参考地点候補</strong>
+      <small id="wx-suggestion-info" class="wx-info">学名を確認し、当てはまる候補だけ選んでください。</small>
+      <ul id="wx-suggestion-list" class="wx-choices"></ul>
     </div>
     <label for="wx-query">原生地の近くの地名</label>
     <input id="wx-query" class="wx-input" maxlength="80" placeholder="例：Toliara, Madagascar" autocomplete="off" enterkeyhint="search">
@@ -165,6 +171,7 @@ function openForm(i) {
   formRun++;
   edit = i;
   f.reset();
+  $('#auto-weather-settings').hidden = i !== null;
   const plant = plants[i] || {start:day(),interval:7};
   for (const el of f.elements) if (el.name && plant[el.name] != null) el.value = plant[el.name];
   f.hidden = false;
@@ -176,6 +183,7 @@ f.onsubmit = async event => {
   event.preventDefault();
   if (savingForm || !canRead) return;
   const run = formRun, position = edit, expected = loadedRaw, next = plants.slice();
+  const autoWeather = position === null && $('#auto-weather').checked;
   const plant = {...(next[position] || {logs:[]}),...Object.fromEntries(new FormData(f))};
   for (const field of ['reading','species']) {
     const value = nonblank(plant[field]);
@@ -205,9 +213,18 @@ f.onsubmit = async event => {
         return;
       }
     }
+    const wxPlan = autoWeather ? wxRegistrationPlan(plant) : null;
+    const index = position === null ? next.length : position;
+    if (wxPlan?.site) plant.nativeWeatherSite = wxPlan.site;
     if (position === null) next.push(plant);
     else next[position] = plant;
-    if (await save(next, expected, () => formRun === run)) f.hidden = true;
+    if (await save(next, expected, () => formRun === run)) {
+      f.hidden = true;
+      if (wxPlan?.candidates.length) {
+        const button = $(`#list [data-a="weather"][data-i="${index}"]`);
+        openWeather(index,button,{fromRegistration:true,autoLoad:!!wxPlan.site});
+      }
+    }
   } finally {
     savingForm = false;
     f.querySelector('button[type="submit"]').disabled = false;
@@ -314,20 +331,34 @@ const wxPresets = [
   {aliases:['パキプス','オペルクリカリアパキプス','Operculicarya pachypus'],
     taxon:'Operculicarya pachypus',range:'マダガスカル南西部',label:'トゥリアラ、マダガスカル',
     lat:-23.35,lon:43.67,kew:'986930-1'},
-  {aliases:['フォルモサ','フォークイエリアフォルモサ','フォウクイエリアフォルモサ','Fouquieria formosa'],
+  {aliases:['フォークイエリアフォルモサ','フォウクイエリアフォルモサ','Fouquieria formosa'], suggestOnly:['フォルモサ'],
     taxon:'Fouquieria formosa',range:'メキシコ中部〜南部',label:'テワカン、プエブラ州、メキシコ',
     lat:18.46,lon:-97.40,kew:'827953-1'},
-  {aliases:['センナメリディオナリス','センナメリディオナルス','Senna meridionalis'],
+  {aliases:['センナメリディオナリス','Senna meridionalis'], suggestOnly:['センナメリディオナルス'],
     taxon:'Senna meridionalis',range:'マダガスカル',label:'トゥリアラ、マダガスカル',
     lat:-23.35,lon:43.67,kew:'984197-1'}
 ];
 const wxName = value => sortText(value).toLowerCase().replace(/[\s・･.]/g,'')
   .replace(/\d+(号|株)?$/,'');
-const wxPreset = plant => {
-  const first = wxName(plant.species), second = wxName(plant.name);
-  return wxPresets.find(p => p.aliases.some(a => wxName(a)===first))
-      || wxPresets.find(p => p.aliases.some(a => wxName(a)===second));
-};
+function wxMatch(value) {
+  if (!nonblank(value)) return null;
+  // A numbered display name is common, but a species entry must be matched
+  // with the same conservative, explicitly listed aliases.
+  const key = wxName(value);
+  for (const preset of wxPresets) {
+    if (preset.aliases.some(a => wxName(a) === key)) return {preset,certain:true};
+    if (preset.suggestOnly?.some(a => wxName(a) === key)) return {preset,certain:false};
+  }
+  return null;
+}
+function wxRegistrationPlan(plant) {
+  const typeText = nonblank(plant.species);
+  const type = wxMatch(typeText), name = wxMatch(plant.name);
+  const candidates = [...new Set([type?.preset,name?.preset].filter(Boolean))];
+  const conflict = candidates.length>1 || (typeText && !type && name);
+  const certain = type?.certain ? type : name?.certain ? name : null;
+  return {site:conflict || !certain ? null : wxSite(certain.preset),candidates};
+}
 function wxSite(value) {
   const label = nonblank(value?.label).slice(0,120);
   if (!label || !Number.isFinite(value.lat) || Math.abs(value.lat)>90 ||
@@ -348,29 +379,49 @@ function wxShowSite() {
   wx('load').disabled = false;
   wxSet('site',site?.label || '');
 }
-function openWeather(index,button) {
+function wxShowSuggestions(candidates) {
+  const list = wx('suggestion-list');
+  list.replaceChildren();
+  wx('suggestion').hidden = !candidates.length;
+  for (const site of candidates) {
+    const li = document.createElement('li'), title = document.createElement('strong');
+    const info = document.createElement('small'), source = document.createElement('a'), button = document.createElement('button');
+    li.className = 'wx-preset';
+    title.textContent = site.taxon;
+    info.className = 'wx-info';
+    info.textContent = '原生域：'+site.range+' ／ 参考地点：'+site.label;
+    source.textContent = '原生域の出典（Kew）';
+    source.href = 'https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:'+site.kew;
+    source.target = '_blank';
+    source.rel = 'noopener noreferrer';
+    button.type = 'button';
+    button.textContent = 'この候補を設定';
+    button.setAttribute('aria-label','この候補を設定：'+site.taxon);
+    button.onclick = () => wxSaveSite(site);
+    li.append(title,info,source,button);
+    list.append(li);
+  }
+}
+function openWeather(index,button,{fromRegistration=false,autoLoad=false}={}) {
   if (typeof wxDialog.showModal!=='function') { notice('原生地の天気を表示するには新しいブラウザが必要です。'); return; }
   if (wxDialog.open) return;
   wxCancelRequests();
   const plant = plants[index];
   if (!plant) return;
-  wxState = {index,button,site:wxSite(plant.nativeWeatherSite),preset:wxPreset(plant),saving:false};
-  const suggested = wxState.preset;
+  wxState = {index,button,site:wxSite(plant.nativeWeatherSite),fromRegistration,saving:false};
   wxSet('plant',plant.name);
   wx('settings').open = !wxState.site;
-  wx('suggestion').hidden = !suggested;
-  wxSet('suggestion-title',suggested?.taxon || '');
-  wxSet('suggestion-info',suggested ? '学名が合っていれば選択できます。原生域：'+suggested.range+' ／ 参考地点：'+suggested.label : '');
-  if (suggested) wx('origin-source').href = 'https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:'+suggested.kew;
+  wxShowSuggestions(wxRegistrationPlan(plant).candidates);
   wx('query').value = '';
   wx('matches').replaceChildren();
-  wxSet('location-status','');
+  wxSet('location-status',autoLoad && wxState.site ? '参考地点を自動で設定しました。' :
+    fromRegistration ? '種類を確認して候補を選んでください。株の登録は完了しています。' : '');
   wxSet('status','');
   wx('result').hidden = true;
   wx('search').disabled = false;
-  wx('use-suggestion').disabled = false;
   wxShowSite();
   wxDialog.showModal();
+  if (autoLoad && wxState.site) void wxLoad();
 }
 wx('close').onclick = () => wxDialog.close();
 wxDialog.addEventListener('close',() => {
@@ -422,9 +473,11 @@ async function wxSaveSite(value) {
   wxShowSite();
   wxSet('location-status',site ? '参考地点を設定しました。' : '参考地点の設定を解除しました。');
   wx('settings').open = !site;
-  if (site) wx('load').focus();
+  if (site) {
+    wx('load').focus();
+    if (state.fromRegistration) void wxLoad();
+  }
 }
-wx('use-suggestion').onclick = () => wxState?.preset && wxSaveSite(wxState.preset);
 wx('clear').onclick = () => wxSaveSite(null);
 
 function wxGeocoded(result) {
@@ -499,7 +552,7 @@ function wxShowForecast(data) {
   }
   wx('result').hidden = false;
 }
-wx('load').onclick = async () => {
+async function wxLoad() {
   const state = wxState, site = state?.site;
   if (!site || state.saving || wxForecastTask) return;
   const controller = new AbortController();
@@ -522,6 +575,7 @@ wx('load').onclick = async () => {
     if (wxForecastTask===controller) { wxForecastTask = null; wx('load').disabled = false; }
   }
 };
+wx('load').onclick = wxLoad;
 
 render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
