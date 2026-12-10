@@ -1,5 +1,45 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#477451"><link rel="manifest" href="manifest.json"><title>ROOT LOG</title><style> *{box-sizing:border-box}body{margin:0;background:#f5f7f0;color:#294333;font:16px -apple-system,BlinkMacSystemFont,sans-serif}main{max-width:650px;margin:auto;padding:22px}h1{letter-spacing:3px}.version{letter-spacing:normal;font-size:.8rem}.restore-card{background:white;border:1px solid #dce5d7;border-radius:18px;padding:16px;margin:12px 0}.restore-card input[type=checkbox]{width:auto;margin-right:6px}button:disabled{opacity:.55;cursor:default}#save-status:not(:empty){position:sticky;top:8px;z-index:1;background:#f5f7f0;border-left:3px solid #477451;padding:8px 12px}small{color:#607565}article,form{background:white;border:1px solid #dce5d7;border-radius:18px;padding:16px;margin:12px 0}input,select,textarea,button{font:inherit;border:1px solid #cddbcc;border-radius:10px;padding:11px;max-width:100%}input,select,textarea{width:100%;margin:5px 0 12px}button{background:#477451;color:white;margin:4px;cursor:pointer}label{display:block}img{width:100%;max-height:220px;object-fit:contain;border-radius:12px}summary{cursor:pointer}pre{white-space:pre-wrap;font:inherit}.muted{background:white;color:#477451}
-.sort-controls{display:flex;align-items:center;gap:12px;margin:12px 0;color:#294333}.sort-controls[hidden]{display:none}.sort-controls label{font-size:.9rem;font-weight:600;flex:none}.sort-controls select{width:auto;min-width:0;min-height:44px;margin:0;background:white;color:inherit;flex:1}.sort-group{margin-top:20px}.sort-hint{margin:8px 0}.field-help{display:block;margin:-6px 0 12px}.sort-group>h2{font-size:1rem;background:#e6eee1;border-radius:10px;padding:10px 12px;margin:0;color:#294333}.sort-group article h3{font-size:1.5em;margin-block:.83em}article h2,article h3,.sort-group>h2{overflow-wrap:anywhere}</style><main><h1>ROOT LOG 🌿 <small class="version">v0.4</small></h1><small>植物と暮らす、育てる、記録する。</small><p id="stats"></p><p id="save-status" role="status"></p><button id="add">＋ 植物を登録</button><div id="sort-controls" class="sort-controls" hidden><label for="plant-sort">並び順</label><select id="plant-sort"><option value="registered">登録順</option><option value="name">五十音順</option><option value="species">種類別</option></select></div><section id="list"></section><form id="form" hidden><h2>植物情報</h2><label>植物名<input name="name" required></label><label>よみがな（任意）<input name="reading" placeholder="例：きっこうりゅう" aria-describedby="reading-help"></label><small class="field-help" id="reading-help">漢字の名前を五十音順に並べたいときに入力します。</small><label>種類（任意）<input name="species" placeholder="例：パキプス" list="species-options" aria-describedby="species-help"></label><datalist id="species-options"></datalist><small class="field-help" id="species-help">同じ種類の株を、名前が違ってもまとめて表示できます。</small><label>写真<input type="file" id="photo" accept="image/*"></label><label>管理モード<select name="mode"><option>通常育成</option><option>発根管理</option><option>実生管理</option><option>休眠管理</option></select></label><label>管理開始日<input type="date" name="start" required></label><label>購入価格（円）<input type="number" name="price" min="0"></label><label>水やり確認間隔（日）<input type="number" name="interval" min="1" value="7" required></label><label>温度（℃）<input type="number" step="0.1" name="temp"></label><label>湿度（%）<input type="number" min="0" max="100" name="humidity"></label><label>発根方法・薬剤<input name="method"></label><label>播種数<input type="number" name="sown" min="0"></label><label>発芽数<input type="number" name="sprouted" min="0"></label><label>メモ<textarea name="note"></textarea></label><button type="submit">保存</button><button type="button" class="muted" id="cancel">戻る</button></form><hr><button id="backup">バックアップ</button><label>バックアップから復元<input type="file" id="restore" accept=".json,application/json"></label><section id="restore-review" class="restore-card" hidden aria-labelledby="restore-title"><h2 id="restore-title">復元の確認</h2><p id="restore-counts"></p><p>復元すると、今ある植物・写真・日誌はバックアップの内容に置き換わります。追記はしません。</p><div id="restore-backup-step"><button id="restore-backup-now" type="button">現在の記録をバックアップ</button><label><input id="restore-verified" type="checkbox" disabled>復元前バックアップを「ファイル」に保存できた</label></div><button id="restore-apply" type="button" disabled>置き換えて復元</button><button id="restore-cancel" class="muted" type="button">キャンセル</button></section><small>水やり日は目安です。土の乾きや休眠状態を確認してください。</small></main><script>
+.sort-controls{display:flex;align-items:center;gap:12px;margin:12px 0;color:#294333}.sort-controls[hidden]{display:none}.sort-controls label{font-size:.9rem;font-weight:600;flex:none}.sort-controls select{width:auto;min-width:0;min-height:44px;margin:0;background:white;color:inherit;flex:1}.sort-group{margin-top:20px}.sort-hint{margin:8px 0}.field-help{display:block;margin:-6px 0 12px}.sort-group>h2{font-size:1rem;background:#e6eee1;border-radius:10px;padding:10px 12px;margin:0;color:#294333}.sort-group article h3{font-size:1.5em;margin-block:.83em}article h2,article h3,.sort-group>h2{overflow-wrap:anywhere}.wx-launch{margin-top:8px}
+#wx-dialog{color:#294333;background:#fbfcf8;border:1px solid #cddbcc;border-radius:20px;width:calc(100% - 28px);max-width:480px;max-height:calc(100% - 32px);padding:18px;overflow:auto}
+#wx-dialog::backdrop{background:#18332480}
+.wx-head{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}.wx-head h2{margin:6px 0 4px;font-size:1.25rem}.wx-head button{flex:none}
+#wx-plant{margin:0 0 14px;overflow-wrap:anywhere}.wx-info{display:block;line-height:1.55;margin:7px 0 12px}
+.wx-box{border:1px solid #dce5d7;border-radius:12px;background:#fff;padding:12px;margin:10px 0;overflow-wrap:anywhere}
+#wx-dialog button{min-height:44px}#wx-dialog a{color:#315f3d}
+#wx-result h3{margin:0 0 10px;font-size:1rem}#wx-result p{margin:7px 0}
+.wx-now{font-size:1.22rem;font-weight:650}.wx-days{list-style:none;margin:0;padding:0}.wx-days li{padding:7px 0;border-top:1px solid #dce5d7}
+.wx-days time{font-weight:650;margin-right:7px}.wx-days span{display:block;font-size:.88rem}
+#wx-settings>summary{padding:10px 0;font-weight:600}.wx-input{margin-bottom:4px}.wx-choices{list-style:none;padding:0;margin:8px 0}.wx-choices button{margin:4px 0;text-align:left;width:100%}
+#wx-location-status:not(:empty),#wx-status:not(:empty){margin:8px 0}
+</style><main><h1>ROOT LOG 🌿 <small class="version">v0.5</small></h1><small>植物と暮らす、育てる、記録する。</small><p id="stats"></p><p id="save-status" role="status"></p><button id="add">＋ 植物を登録</button><div id="sort-controls" class="sort-controls" hidden><label for="plant-sort">並び順</label><select id="plant-sort"><option value="registered">登録順</option><option value="name">五十音順</option><option value="species">種類別</option></select></div><section id="list"></section><form id="form" hidden><h2>植物情報</h2><label>植物名<input name="name" required></label><label>よみがな（任意）<input name="reading" placeholder="例：きっこうりゅう" aria-describedby="reading-help"></label><small class="field-help" id="reading-help">漢字の名前を五十音順に並べたいときに入力します。</small><label>種類（任意）<input name="species" placeholder="例：パキプス" list="species-options" aria-describedby="species-help"></label><datalist id="species-options"></datalist><small class="field-help" id="species-help">同じ種類の株を、名前が違ってもまとめて表示できます。</small><label>写真<input type="file" id="photo" accept="image/*"></label><label>管理モード<select name="mode"><option>通常育成</option><option>発根管理</option><option>実生管理</option><option>休眠管理</option></select></label><label>管理開始日<input type="date" name="start" required></label><label>購入価格（円）<input type="number" name="price" min="0"></label><label>水やり確認間隔（日）<input type="number" name="interval" min="1" value="7" required></label><label>温度（℃）<input type="number" step="0.1" name="temp"></label><label>湿度（%）<input type="number" min="0" max="100" name="humidity"></label><label>発根方法・薬剤<input name="method"></label><label>播種数<input type="number" name="sown" min="0"></label><label>発芽数<input type="number" name="sprouted" min="0"></label><label>メモ<textarea name="note"></textarea></label><button type="submit">保存</button><button type="button" class="muted" id="cancel">戻る</button></form><hr><button id="backup">バックアップ</button><label>バックアップから復元<input type="file" id="restore" accept=".json,application/json"></label><section id="restore-review" class="restore-card" hidden aria-labelledby="restore-title"><h2 id="restore-title">復元の確認</h2><p id="restore-counts"></p><p>復元すると、今ある植物・写真・日誌はバックアップの内容に置き換わります。追記はしません。</p><div id="restore-backup-step"><button id="restore-backup-now" type="button">現在の記録をバックアップ</button><label><input id="restore-verified" type="checkbox" disabled>復元前バックアップを「ファイル」に保存できた</label></div><button id="restore-apply" type="button" disabled>置き換えて復元</button><button id="restore-cancel" class="muted" type="button">キャンセル</button></section><small>水やり日は目安です。土の乾きや休眠状態を確認してください。</small><dialog id="wx-dialog" aria-labelledby="wx-title">
+  <div class="wx-head"><div><h2 id="wx-title">原生地の天気</h2><p id="wx-plant"></p></div><button type="button" class="muted" id="wx-close" autofocus>閉じる</button></div>
+  <div id="wx-site-view" class="wx-box" hidden><strong id="wx-site"></strong><small class="wx-info">原生地を代表する参考地点です。自生場所の微気候とは異なります。</small><button type="button" id="wx-load">天気を取得</button></div>
+  <p id="wx-status" role="status"></p>
+  <section id="wx-result" class="wx-box" aria-label="天気と予報" hidden>
+    <h3>現在の天気（推定）</h3>
+    <p id="wx-now" class="wx-now"></p><p id="wx-current-time"></p>
+    <h3>現地の3日間予報</h3><ul id="wx-days" class="wx-days"></ul>
+    <small class="wx-info">天気：<a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>）</small>
+  </section>
+  <details id="wx-settings">
+    <summary>参考地点を設定・変更</summary>
+    <div id="wx-suggestion" class="wx-box" hidden>
+      <strong id="wx-suggestion-title"></strong><small id="wx-suggestion-info" class="wx-info"></small>
+      <a id="wx-origin-source" target="_blank" rel="noopener noreferrer">原生域の出典（Kew）</a><br>
+      <button type="button" id="wx-use-suggestion">この候補を設定</button>
+    </div>
+    <label for="wx-query">原生地の近くの地名</label>
+    <input id="wx-query" class="wx-input" maxlength="80" placeholder="例：Toliara, Madagascar" autocomplete="off" enterkeyhint="search">
+    <button type="button" id="wx-search">地名を検索</button>
+    <ul id="wx-matches" class="wx-choices"></ul>
+    <button type="button" class="muted" id="wx-clear" hidden>地点の設定を解除</button>
+  </details>
+  <p id="wx-location-status" role="status"></p>
+  <small class="wx-info">地名検索・天気の取得には、入力した地名または選んだ地点の座標を使います。登録した植物名や育成記録は送信しません。</small>
+  <small class="wx-info">地名：<a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a></small>
+  <small class="wx-info">現地の天気は参考情報です。水やりは鉢の乾きや株の状態で判断してください。</small>
+</dialog>
+</main><script>
 const $ = s => document.querySelector(s);
 const f = $('#form');
 const key = 'rootlog-v1';
@@ -82,7 +122,7 @@ async function save(next, expectedRaw, stillCurrent = () => true) {
 }
 
 function renderPlant({plant:p,index:i}, heading = 'h2') {
-  return `<article><${heading}>${esc(p.name)}</${heading}>${p.photo?`<img src="${esc(p.photo)}">`:''}<small>${esc(p.mode)} ・ ${diff(p.start)}日目</small><p>水やり：${p.water?diff(p.water)+'日前':'未記録'} ${p.mode!=='休眠管理'&&(!p.water||diff(p.water)>=Number(p.interval))?'／ 要確認':''}</p>${p.mode==='実生管理'?`<p>発芽率：${p.sown?Math.round(p.sprouted/p.sown*100)+'%':'未設定'} (${esc(p.sprouted)}/${esc(p.sown)})</p>`:''}${p.mode==='発根管理'?`<p>${esc(p.temp)}℃ / ${esc(p.humidity)}% ${esc(p.method)}</p>`:''}<p>${esc(p.note)}</p><button data-i="${i}" data-a="water">水やり記録</button><button data-i="${i}" data-a="log">日誌追加</button><button class="muted" data-i="${i}" data-a="edit">編集</button><details><summary>履歴・詳細</summary><p>購入価格 ¥${Number(p.price||0).toLocaleString()}</p>${(p.logs||[]).slice().reverse().map(l=>`<pre>${esc(l.date)} ${esc(l.text)}</pre>`).join('')}<button class="muted" data-i="${i}" data-a="delete">削除</button></details></article>`;
+  return `<article><${heading}>${esc(p.name)}</${heading}>${p.photo?`<img src="${esc(p.photo)}">`:''}<small>${esc(p.mode)} ・ ${diff(p.start)}日目</small><p>水やり：${p.water?diff(p.water)+'日前':'未記録'} ${p.mode!=='休眠管理'&&(!p.water||diff(p.water)>=Number(p.interval))?'／ 要確認':''}</p>${p.mode==='実生管理'?`<p>発芽率：${p.sown?Math.round(p.sprouted/p.sown*100)+'%':'未設定'} (${esc(p.sprouted)}/${esc(p.sown)})</p>`:''}${p.mode==='発根管理'?`<p>${esc(p.temp)}℃ / ${esc(p.humidity)}% ${esc(p.method)}</p>`:''}<p>${esc(p.note)}</p><button data-i="${i}" data-a="water">水やり記録</button><button data-i="${i}" data-a="log">日誌追加</button><button class="muted" data-i="${i}" data-a="edit">編集</button><div class="wx-launch"><button class="muted" data-i="${i}" data-a="weather">原生地の天気</button></div><details><summary>履歴・詳細</summary><p>購入価格 ¥${Number(p.price||0).toLocaleString()}</p>${(p.logs||[]).slice().reverse().map(l=>`<pre>${esc(l.date)} ${esc(l.text)}</pre>`).join('')}<button class="muted" data-i="${i}" data-a="delete">削除</button></details></article>`;
 }
 
 function render() {
@@ -178,6 +218,7 @@ $('#list').onclick = async event => {
   if (!button || !canRead) return;
   const index = Number(button.dataset.i), action = button.dataset.a, expected = loadedRaw;
   if (!plants[index]) return;
+  if (action === 'weather') return openWeather(index,button);
   if (action === 'edit') return openForm(index);
   const next = JSON.parse(JSON.stringify(plants));
   if (action === 'delete') {
@@ -266,6 +307,222 @@ $('#restore-apply').onclick = async () => {
     clearRestore();
   }
 };
+// Weather is requested only from the dialog. Only the chosen reference site is saved.
+const wx = id => document.getElementById('wx-'+id);
+const wxDialog = wx('dialog');
+const wxPresets = [
+  {aliases:['パキプス','オペルクリカリアパキプス','Operculicarya pachypus'],
+    taxon:'Operculicarya pachypus',range:'マダガスカル南西部',label:'トゥリアラ、マダガスカル',
+    lat:-23.35,lon:43.67,kew:'986930-1'},
+  {aliases:['フォルモサ','フォークイエリアフォルモサ','フォウクイエリアフォルモサ','Fouquieria formosa'],
+    taxon:'Fouquieria formosa',range:'メキシコ中部〜南部',label:'テワカン、プエブラ州、メキシコ',
+    lat:18.46,lon:-97.40,kew:'827953-1'},
+  {aliases:['センナメリディオナリス','センナメリディオナルス','Senna meridionalis'],
+    taxon:'Senna meridionalis',range:'マダガスカル',label:'トゥリアラ、マダガスカル',
+    lat:-23.35,lon:43.67,kew:'984197-1'}
+];
+const wxName = value => sortText(value).toLowerCase().replace(/[\s・･.]/g,'')
+  .replace(/\d+(号|株)?$/,'');
+const wxPreset = plant => {
+  const first = wxName(plant.species), second = wxName(plant.name);
+  return wxPresets.find(p => p.aliases.some(a => wxName(a)===first))
+      || wxPresets.find(p => p.aliases.some(a => wxName(a)===second));
+};
+function wxSite(value) {
+  const label = nonblank(value?.label).slice(0,120);
+  if (!label || !Number.isFinite(value.lat) || Math.abs(value.lat)>90 ||
+      !Number.isFinite(value.lon) || Math.abs(value.lon)>180) return null;
+  return {label,lat:value.lat,lon:value.lon};
+}
+let wxState = null, wxSearchTask = null, wxForecastTask = null;
+const wxSet = (id,message) => { wx(id).textContent = message; };
+function wxCancelRequests() {
+  if (wxSearchTask) wxSearchTask.abort();
+  if (wxForecastTask) wxForecastTask.abort();
+  wxSearchTask = wxForecastTask = null;
+}
+function wxShowSite() {
+  const site = wxState.site;
+  wx('site-view').hidden = !site;
+  wx('clear').hidden = !site;
+  wx('load').disabled = false;
+  wxSet('site',site?.label || '');
+}
+function openWeather(index,button) {
+  if (typeof wxDialog.showModal!=='function') { notice('原生地の天気を表示するには新しいブラウザが必要です。'); return; }
+  if (wxDialog.open) return;
+  wxCancelRequests();
+  const plant = plants[index];
+  if (!plant) return;
+  wxState = {index,button,site:wxSite(plant.nativeWeatherSite),preset:wxPreset(plant),saving:false};
+  const suggested = wxState.preset;
+  wxSet('plant',plant.name);
+  wx('settings').open = !wxState.site;
+  wx('suggestion').hidden = !suggested;
+  wxSet('suggestion-title',suggested?.taxon || '');
+  wxSet('suggestion-info',suggested ? '学名が合っていれば選択できます。原生域：'+suggested.range+' ／ 参考地点：'+suggested.label : '');
+  if (suggested) wx('origin-source').href = 'https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:'+suggested.kew;
+  wx('query').value = '';
+  wx('matches').replaceChildren();
+  wxSet('location-status','');
+  wxSet('status','');
+  wx('result').hidden = true;
+  wx('search').disabled = false;
+  wx('use-suggestion').disabled = false;
+  wxShowSite();
+  wxDialog.showModal();
+}
+wx('close').onclick = () => wxDialog.close();
+wxDialog.addEventListener('close',() => {
+  if (wxDialog.open) return;
+  const button = wxState?.button;
+  wxState = null;
+  wxCancelRequests();
+  if (button?.isConnected) button.focus();
+  else document.querySelector('[data-a="weather"]')?.focus();
+});
+
+async function wxJson(endpoint,params,controller) {
+  const url = new URL(endpoint);
+  for (const [k,v] of Object.entries(params)) url.searchParams.set(k,String(v));
+  const timeout = setTimeout(()=>controller.abort(),8500);
+  try {
+    const res = await fetch(url,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+    if (!res.ok) throw new Error('Weather service unavailable');
+    const data = await res.json();
+    if (!data || data.error || typeof data!=='object' || Array.isArray(data)) throw new Error('Invalid weather data');
+    return data;
+  } finally { clearTimeout(timeout); }
+}
+
+async function wxSaveSite(value) {
+  const state = wxState;
+  if (!state || state.saving) return;
+  const site = wxSite(value), original = plants[state.index];
+  if (!original || (value && !site)) return;
+  const next = plants.slice();
+  next[state.index] = {...original};
+  if (site) next[state.index].nativeWeatherSite = site;
+  else delete next[state.index].nativeWeatherSite;
+  state.saving = true;
+  const ok = await save(next,loadedRaw,() => wxState===state && wxDialog.open);
+  state.saving = false;
+  if (wxState!==state || !wxDialog.open) return;
+  if (!ok) {
+    wxSet('location-status',$('#save-status').textContent || '地点を変更できませんでした。');
+    return;
+  }
+  wxCancelRequests();
+  state.site = site;
+  wx('query').value = '';
+  wx('matches').replaceChildren();
+  wx('search').disabled = false;
+  wx('result').hidden = true;
+  wxSet('status','');
+  wxShowSite();
+  wxSet('location-status',site ? '参考地点を設定しました。' : '参考地点の設定を解除しました。');
+  wx('settings').open = !site;
+  if (site) wx('load').focus();
+}
+wx('use-suggestion').onclick = () => wxState?.preset && wxSaveSite(wxState.preset);
+wx('clear').onclick = () => wxSaveSite(null);
+
+function wxGeocoded(result) {
+  const labels = [result?.name,result?.admin1,result?.country].map(nonblank).filter(Boolean);
+  if (!nonblank(result?.name)) return null;
+  return wxSite({label:[...new Set(labels)].join('、'),lat:result.latitude,lon:result.longitude});
+}
+async function wxSearch() {
+  const state = wxState, term = wx('query').value.trim();
+  if (!state || state.saving) return;
+  if (term.length<2) { wxSet('location-status','原生地に近い市町村名を2文字以上入力してください。'); return; }
+  if (wxSearchTask) wxSearchTask.abort();
+  wx('query').blur();
+  const controller = new AbortController();
+  wxSearchTask = controller;
+  wx('matches').replaceChildren();
+  wx('search').disabled = true;
+  wxSet('location-status','地点を検索中…');
+  try {
+    const data = await wxJson('https://geocoding-api.open-meteo.com/v1/search',
+      {name:term,language:'ja',count:5},controller);
+    if (wxState!==state || wxSearchTask!==controller) return;
+    const matches = Array.isArray(data.results) ? data.results.slice(0,5).map(wxGeocoded).filter(Boolean) : [];
+    wxSet('location-status',matches.length ? '候補から参考地点を選んでください。' : '見つかりませんでした。近くの都市名や英語表記で試してください。');
+    for (const site of matches) {
+      const li = document.createElement('li'), button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'muted';
+      button.textContent = site.label;
+      button.onclick = () => wxSaveSite(site);
+      li.append(button);
+      wx('matches').append(li);
+    }
+  } catch {
+    if (wxState===state && wxSearchTask===controller) wxSet('location-status','地名を検索できません。通信を確認して、もう一度お試しください。');
+  } finally {
+    if (wxSearchTask===controller) { wxSearchTask = null; wx('search').disabled = false; }
+  }
+}
+wx('search').onclick = wxSearch;
+wx('query').addEventListener('keydown',event=>{
+  if (event.key==='Enter' && !event.isComposing) { event.preventDefault(); wxSearch(); }
+});
+
+const wxCodes = new Map([
+  [0,'快晴'],[1,'晴れ'],[2,'晴れ時々くもり'],[3,'くもり'],[45,'霧'],[48,'着氷性の霧'],
+  [51,'霧雨'],[53,'霧雨'],[55,'強い霧雨'],[56,'着氷性の霧雨'],[57,'着氷性の霧雨'],
+  [61,'弱い雨'],[63,'雨'],[65,'強い雨'],[66,'着氷性の雨'],[67,'着氷性の雨'],
+  [71,'弱い雪'],[73,'雪'],[75,'強い雪'],[77,'雪粒'],[80,'にわか雨'],[81,'にわか雨'],
+  [82,'強いにわか雨'],[85,'にわか雪'],[86,'強いにわか雪'],[95,'雷雨'],[96,'雷雨・ひょう'],[99,'雷雨・ひょう']
+]);
+const wxCode = value => wxCodes.get(value) || '天気不明';
+const wxNumber = new Intl.NumberFormat('ja-JP',{maximumFractionDigits:1});
+const wxVal = (value,unit) => Number.isFinite(value) ? wxNumber.format(value)+unit : '—';
+const wxDateRE = /^\d{4}-\d\d-\d\d$/;
+const wxTimeRE = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/;
+function wxShowForecast(data) {
+  const current = data.current, daily = data.daily;
+  if (!wxTimeRE.test(current?.time) || !Array.isArray(daily?.time) || !daily.time.slice(0,3).some(x=>wxDateRE.test(x))) throw new Error('Forecast incomplete');
+  wxSet('now',wxCode(current.weather_code)+' ・ '+wxVal(current.temperature_2m,'℃')+' ／ 湿度 '+wxVal(current.relative_humidity_2m,'%'));
+  wxSet('current-time',current.time.replace('T',' ')+'（現地時刻'+(typeof data.timezone_abbreviation==='string' ? ' '+data.timezone_abbreviation.slice(0,30) : '')+'）');
+  const list = wx('days');
+  list.replaceChildren();
+  for (const [i,date] of daily.time.slice(0,3).entries()) {
+    if (!wxDateRE.test(date)) continue;
+    const li = document.createElement('li'), t = document.createElement('time'), values = document.createElement('span');
+    t.dateTime = date;
+    t.textContent = Number(date.slice(5,7))+'/'+Number(date.slice(8,10));
+    values.textContent = '最低 '+wxVal(daily.temperature_2m_min?.[i],'℃')+' ／ 最高 '+wxVal(daily.temperature_2m_max?.[i],'℃')+' ／ 降水量 '+wxVal(daily.precipitation_sum?.[i],' mm');
+    li.append(t,wxCode(daily.weather_code?.[i]),values);
+    list.append(li);
+  }
+  wx('result').hidden = false;
+}
+wx('load').onclick = async () => {
+  const state = wxState, site = state?.site;
+  if (!site || state.saving || wxForecastTask) return;
+  const controller = new AbortController();
+  wxForecastTask = controller;
+  wx('load').disabled = true;
+  wx('result').hidden = true;
+  wxSet('status','天気を取得中…');
+  try {
+    const data = await wxJson('https://api.open-meteo.com/v1/forecast',{
+      latitude:site.lat,longitude:site.lon,timezone:'auto',forecast_days:3,
+      current:'temperature_2m,relative_humidity_2m,weather_code',
+      daily:'weather_code,temperature_2m_min,temperature_2m_max,precipitation_sum'
+    },controller);
+    if (wxState!==state || wxForecastTask!==controller) return;
+    wxShowForecast(data);
+    wxSet('status','');
+  } catch {
+    if (wxState===state && wxForecastTask===controller) wxSet('status','天気を取得できません。通信を確認してもう一度お試しください。育成記録はそのまま使えます。');
+  } finally {
+    if (wxForecastTask===controller) { wxForecastTask = null; wx('load').disabled = false; }
+  }
+};
+
 render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
 </script></body></html>

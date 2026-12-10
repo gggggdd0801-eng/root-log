@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'rootlog-shell-v0.4';
+const SHELL_CACHE = 'rootlog-shell-v0.5';
 const SHELL_FILES = ['./','./index.html','./manifest.json','./icon.png'];
 const scoped = file => new URL(file, self.registration.scope).href;
 
